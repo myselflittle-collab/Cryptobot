@@ -32,7 +32,7 @@ function niceRange(vals, zero) {
   return [lo - pad, hi + pad]
 }
 
-function Chart({ values, labels, ticks, w = 326, h = 170, zero = false, yFmt, tipFmt, yTicks = 3, second, drawKey }) {
+function Chart({ values, labels, ticks, w = 326, h = 170, zero = false, yFmt, tipFmt, yTicks = 3, second, drawKey, onScrub, endDot }) {
   const [shown, setShown] = useState(() => resample(values))
   const [hover, setHover] = useState(null)
   const from = useRef(resample(values))
@@ -41,7 +41,7 @@ function Chart({ values, labels, ticks, w = 326, h = 170, zero = false, yFmt, ti
   const [rLo, rHi] = range
   // interpolate between datasets (400 ms)
   useEffect(() => {
-    const target = resample(values), start = from.current, t0 = performance.now(), dur = reducedMotion() ? 0 : 400
+    const target = resample(values), start = from.current, t0 = performance.now(), dur = reducedMotion() ? 0 : 380
     let raf
     const step = (t) => {
       const k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3)
@@ -53,7 +53,7 @@ function Chart({ values, labels, ticks, w = 326, h = 170, zero = false, yFmt, ti
     return () => cancelAnimationFrame(raf)
   }, [values])
 
-  const L = 44, R = 6, T = 8, B = 22, iw = w - L - R, ih = h - T - B
+  const L = 46, R = 6, T = 8, B = 22, iw = w - L - R, ih = h - T - B
   const X = (i, n) => L + (i / (n - 1)) * iw
   const Y = (v) => T + ih - ((v - rLo) / (rHi - rLo)) * ih
   const path = (arr) => arr.map((v, i) => (i ? 'L' : 'M') + X(i, arr.length).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ')
@@ -72,6 +72,7 @@ function Chart({ values, labels, ticks, w = 326, h = 170, zero = false, yFmt, ti
     if (e.key === 'ArrowLeft') setHover((h) => Math.max(0, (h ?? values.length) - 1))
   }
   const hv = hover != null ? values[hover] : null
+  useEffect(() => { onScrub && onScrub(hover) }, [hover])
   return (
     <div className="chart">
       <svg ref={svgRef} viewBox={`0 0 ${w} ${h}`} width="100%" role="img" tabIndex={0}
@@ -85,13 +86,14 @@ function Chart({ values, labels, ticks, w = 326, h = 170, zero = false, yFmt, ti
         {!second && <path d={area} className="area" />}
         {second && <path d={path(resample(second))} className="line2" />}
         <path d={line} className="line" key={drawKey} pathLength="1" />
+        {endDot && hv == null && <circle cx={X(values.length - 1, values.length)} cy={Y(values[values.length - 1])} r="3" className="enddot" />}
         {hv != null && (<g>
           <line x1={X(hover, values.length)} x2={X(hover, values.length)} y1={T} y2={T + ih} className="cross" />
           <circle cx={X(hover, values.length)} cy={Y(hv)} r="4" className="dot" />
         </g>)}
       </svg>
       {hv != null && (
-        <div className="tip" style={{ left: `${(X(hover, values.length) / w) * 100}%` }}>
+        <div className="tip" style={{ left: `${(X(hover, values.length) / w) * 100}%`, top: `${(Y(hv) / h) * 100}%` }}>
           <small>{labels[hover]}</small><b>{tipFmt(hv)}</b>
         </div>
       )}
@@ -128,6 +130,7 @@ export default function App() {
   const [screen, setScreen] = useState('portfolio')
   const [dir, setDir] = useState('tab')
   const [period, setPeriod] = useState('7D')
+  const [scrub, setScrub] = useState(null)
   const [bots, setBots] = useState(BOTS)
   const [filter, setFilter] = useState('All')
   const [botId, setBotId] = useState('grid')
@@ -146,12 +149,15 @@ export default function App() {
   const balance = useCountUp(TOTAL, true)
   useReveal([])
 
-  const go = (s, d = 'fwd') => { setDir(d); setScreen(s); setSheet(null) }
+  const go = (s, d = 'fwd') => { setDir(d); setScreen(s); setSheet(null); setToast(null) }
   const tabGo = (s) => { if (s === 'create') { setStep(0); setCreated(false); setAgree(false) } go(s, 'tab') }
-  const say = (msg, action) => { setToast({ msg, action }); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(null), 3200) }
+  const say = (msg, action) => { setToast({ msg, action }); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(null), 6000) }
+  const holdToast = () => clearTimeout(toastT.current)
+  const releaseToast = () => { clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(null), 2500) }
 
   const P = PERIODS[period]
-  const change = P.values[P.values.length - 1] - P.values[0]
+  const curV = scrub != null ? P.values[scrub] : P.values[P.values.length - 1]
+  const change = curV - P.values[0]
   const changePct = (change / P.values[0]) * 100
   const running = bots.filter((b) => b.running).length
   const bot = bots.find((b) => b.id === botId)
@@ -224,10 +230,10 @@ export default function App() {
                 {screen === 'portfolio' && (<div className="scr">
                   <div className="ahead"><h2>Portfolio</h2><span className="sim">Simulation</span></div>
                   <small className="lbl">Total value</small>
-                  <p className="big num" aria-live="off" aria-label={inr(TOTAL)}>{inr(balance)}</p>
-                  <p className={'chg num ' + (change >= 0 ? 'up' : 'down')}>{signed(change)} ({pct(changePct)}) <span>· Last {period === '1D' ? '24 hours' : period.replace('D', ' days')}</span></p>
+                  <p className="big num" aria-live="off" aria-label={inr(curV)}>{inr(scrub != null ? curV : balance)}</p>
+                  <p className={'chg num ' + (change >= 0 ? 'up' : 'down')}>{signed(change)} ({pct(changePct)}) <span>· {scrub != null ? P.labels[scrub] : 'Last ' + (period === '1D' ? '24 hours' : period.replace('D', ' days'))}</span></p>
                   <div className="seg" role="tablist">{Object.keys(PERIODS).map((p) => <button key={p} role="tab" aria-selected={period === p} className={period === p ? 'on' : ''} onClick={() => setPeriod(p)}>{p}</button>)}</div>
-                  <Chart values={P.values} labels={P.labels} ticks={P.ticks} yFmt={lakh} tipFmt={inr} drawKey="pf" />
+                  <Chart values={P.values} labels={P.labels} ticks={P.ticks} h={182} yFmt={lakh} tipFmt={inr} drawKey="pf" onScrub={setScrub} />
                   <div className="kpis">
                     <button onClick={() => go('bots', 'tab')}><small>Bot allocation</small><b className="num">{inr(110000)}</b><span>17.9% of portfolio</span></button>
                     <button onClick={() => go('bots', 'tab')}><small>Active bots</small><b className="num">{running} of 3</b><span>{3 - running} paused</span></button>
@@ -348,7 +354,7 @@ export default function App() {
                   <button className="btn wide ghost" onClick={() => setSheet(null)}>Keep running</button>
                 </div></div>)}
 
-              {toast && <div className="toast" role="status">{toast.msg}{toast.action && <button onClick={() => { toast.action.fn(); setToast(null) }}>{toast.action.label}</button>}</div>}
+              {toast && <div className="toast" role="status" onMouseEnter={holdToast} onMouseLeave={releaseToast} onFocus={holdToast} onBlur={releaseToast}>{toast.msg}{toast.action && <button onClick={() => { toast.action.fn(); setToast(null) }}>{toast.action.label}</button>}</div>}
 
               <nav className="tabbar" aria-label="App">{APP_TABS.map(([k, l]) => (
                 <button key={k} className={tabActive === k ? 'on' : ''} aria-current={tabActive === k ? 'page' : undefined} onClick={() => tabGo(k)}>
@@ -363,8 +369,8 @@ export default function App() {
       <section className="wrap principles">
         <h2 data-reveal>An instrument, not a slot machine.</h2>
         <div className="pr-grid">
-          {[['Precision', 'Every number reconciles. Totals add up, percentages match, axes are labelled.', 'obj-grid'], ['Transparency', 'Each bot shows its rules, its range and its recent activity in plain language.', 'obj-dca'], ['Control', 'Pausing is one deliberate step with a clear consequence and an undo.', 'obj-momentum']].map(([t, d, img], i) => (
-            <article key={t} data-reveal style={{ '--d': i * 90 + 'ms' }}><img src={art(img)} alt="" loading="lazy" /><span className="ix">0{i + 1}</span><h3>{t}</h3><p>{d}</p></article>
+          {[['Precision', 'Every allocation, balance and performance figure reconciles.', 'obj-grid', 'portfolio', 'Scrub the portfolio chart'], ['Transparency', 'Inspect each strategy’s rules and simulated activity.', 'obj-dca', 'bots', 'Open a bot'], ['Control', 'Pause or resume automation without silently changing existing holdings.', 'obj-momentum', 'bots', 'Try pausing BTC Grid']].map(([t, d, img, to, cta], i) => (
+            <article key={t} data-reveal style={{ '--d': i * 90 + 'ms' }}><div className="pimg"><img src={art(img)} alt="" loading="lazy" /></div><h3>{t}</h3><p>{d}</p><button className="plink" onClick={() => phoneTo(to)}>{cta} →</button></article>
           ))}
         </div>
       </section>
@@ -373,12 +379,13 @@ export default function App() {
         <div className="wrap loss-in">
           <div data-reveal>
             <span className="ix">Design decision</span>
-            <h2>Why the backtest shows a loss.</h2>
+            <h2>A loss deserves the same clarity.</h2>
             <p>Almost every crypto concept presents perfect returns. CryptoBot’s review screen deliberately previews a −3.20% outcome, because a trustworthy interface has to handle unpleasant results as carefully as good ones.</p>
             <button className="btn light" onClick={() => { phoneTo('create'); setTimeout(() => { setDir('fwd'); toReview() }, 60) }}>See the review screen</button>
           </div>
           <div className="loss-fig" data-reveal>
-            <Chart values={BACKTEST.bot} second={BACKTEST.hold} labels={Array.from({ length: 30 }, (_, i) => 'Day ' + (i + 1))} ticks={[0, 14, 29]} w={520} h={260} yFmt={(v) => '₹' + (v / 1000).toFixed(1) + 'K'} tipFmt={inr} drawKey="loss" />
+            <p className="lres num">−3.20%</p><p className="lfrom num">₹10,000 → ₹9,680</p><small className="lcap">Illustrative 30-day simulation</small>
+            <Chart endDot values={BACKTEST.bot} second={BACKTEST.hold} labels={Array.from({ length: 30 }, (_, i) => 'Day ' + (i + 1))} ticks={[0, 14, 29]} w={560} h={330} yFmt={(v) => '₹' + (v / 1000).toFixed(1) + 'K'} tipFmt={inr} drawKey="loss" />
             <p className="legend"><i className="l1" /> Illustrative strategy <i className="l2" /> Hold baseline · synthetic data</p>
           </div>
         </div>
