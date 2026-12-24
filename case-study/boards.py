@@ -52,20 +52,19 @@ def callout(n, x, y, title, text, w=520, rel=False):
 
 # 01 cover
 def b01():
-    big = candle_chart(BTC_4H, 1500, 760, 120, last=47189.33, fs=24)
+    times = [(0, "13 Dec"), (18, "16 Dec"), (36, "19 Dec"), (54, "22 Dec")]
     return board(1, "Control in volatility", f'''
-<div style="position:absolute;left:128px;top:220px;width:1200px">
+<div style="position:absolute;left:160px;top:200px;width:1300px">
   <div style="display:flex;align-items:center;gap:26px">{LOGO(96)}<span style="font:600 64px Plex;letter-spacing:-.02em">CryptoBot</span></div>
-  <div class="h1" style="margin-top:110px;font-size:136px">Automate execution.<br><span class="bl">Keep control.</span></div>
-  <p class="lead" style="margin-top:44px;width:1060px">Brand identity, product and interface design for an automated spot-trading app built for a bear market: bots that explain every order and stop when you say so.</p>
-  <div style="display:flex;gap:16px;margin-top:56px"><span class="tag">Self-initiated concept</span><span class="tag">Grid · DCA · Signal bots</span><span class="tag">Paper trading first</span></div>
+  <div class="h1" style="margin-top:96px;font-size:152px;line-height:1.02">Automate<br>execution.<br><span class="bl">Keep control.</span></div>
+  <p class="lead" style="margin-top:44px;width:1100px">Brand, product and interface design for an automated spot-trading app built for a bear market: bots that explain every order and stop when you say so.</p>
+  <div style="display:flex;gap:16px;margin-top:50px"><span class="tag">Self-initiated concept</span><span class="tag">Grid · DCA · Signal</span><span class="tag">Paper trading first</span></div>
 </div>
-<div class="panel" style="position:absolute;left:1380px;top:250px;width:1180px;height:1220px;padding:56px;overflow:hidden">
-  <div class="row"><div><div class="kick" style="color:{C['mute']}">BTC / USDT · 4H</div><div class="m" style="font:600 96px PlexMono;letter-spacing:-.04em;margin-top:14px">47,189.33</div>
-  <div style="display:flex;gap:28px;font:500 34px PlexMono;margin-top:6px"><span class="up">+4.06% 24h</span><span class="dn">−22.95% 30d</span></div></div></div>
-  <div style="margin:60px -10px 0">{candle_chart(BTC_4H, 1080, 720, 110, last=47189.33, fs=22)}</div>
-</div>
-{phone("S18-bot-control", 2380, 330, 560, 0, 3)}''')
+<div class="panel" style="position:absolute;left:1420px;top:200px;width:1620px;height:1400px;padding:56px;overflow:hidden">
+  <div class="kick" style="color:{C['mute']}">BTC / USDT · Binance spot · 4H · 13–23 Dec 2026</div><div class="m" style="font:600 104px PlexMono;letter-spacing:-.04em;margin-top:14px">47,189.33</div>
+  <div style="display:flex;gap:28px;font:500 36px PlexMono;margin-top:6px"><span class="up">+4.06% 24h</span><span class="dn">−22.95% 30d</span><span class="mu">23 Dec 07:00 ET</span></div>
+  <div style="margin:44px -10px 0">{candle_chart(BTC_4H, 1520, 980, 150, last=47189.33, fs=26, times=times, cross=44)}</div>
+</div>''')
 
 # 02 problem / principles
 def b02():
@@ -128,20 +127,22 @@ def b04():
 
 # 05 read the market
 def b05():
+    times = [(0, "21 Dec 08:00"), (12, "21 Dec 20:00"), (24, "22 Dec 08:00"), (36, "22 Dec 20:00")]
     return board(5, "Read the market", f'''
-<div style="position:absolute;left:128px;top:220px;width:760px">
+<div style="position:absolute;left:160px;top:200px;width:700px">
   <div class="kick">Markets</div>
-  <div class="h2" style="margin-top:24px">Price, depth and flow on one thumb.</div>
-  <p class="lead" style="margin-top:30px">Watchlist, a real candlestick chart with EMA 9/21 and volume, and an order book ordered correctly around a one-cent spread.</p>
+  <div class="h2" style="margin-top:24px;font-size:76px">Price, depth and flow on one thumb.</div>
+  <p class="ann" style="margin-top:30px;font-size:36px">Watchlist, a candlestick chart with EMA 9/21 and volume, and an order book ordered around a one-cent spread.</p>
 </div>
-{phone("S04-markets", 128, 700, 400)}
-<div class="panel" style="position:absolute;left:960px;top:220px;width:1250px;height:1360px;padding:48px">
-  <div class="row"><div><div class="kick" style="color:{C['mute']}">BTC / USDT · 1H · last 48 hours</div><div class="m" style="font:600 76px PlexMono;letter-spacing:-.03em;margin-top:10px">47,189.33 <span class="up" style="font-size:40px">+4.06%</span></div></div>
+{phone("S04-markets", 160, 820, 380)}
+<div class="panel" style="position:absolute;left:900px;top:200px;width:1500px;height:1400px;padding:44px">
+  <div class="row"><div><div class="kick" style="color:{C['mute']}">BTC / USDT · 1H · 21–23 Dec 2026 · Binance spot</div><div class="m" style="font:600 76px PlexMono;letter-spacing:-.03em;margin-top:10px">47,189.33 <span class="up" style="font-size:40px">+4.06% 24h</span></div></div>
   <div style="display:flex;gap:14px"><span class="tag" style="color:{C['amber']}">EMA 9</span><span class="tag bl">EMA 21</span></div></div>
-  <div style="margin-top:50px">{candle_chart(BTC_1H, 1150, 1000, 170, last=47189.33, fs=22)}</div>
+  <div style="margin-top:36px">{candle_chart(BTC_1H, 1410, 1040, 190, last=47189.33, fs=30, times=times, cross=30)}</div>
+  <div class="ann" style="position:absolute;bottom:30px;left:44px;font-size:26px">Last price: public snapshot 23 Dec 2026 07:00 ET. Earlier candles are simulated to end at that price.</div>
 </div>
-{phone("S06-order-book", 2290, 250, 560)}
-{callout(1, 2290, 1520, "Spread 0.01", "Asks above, bids below, depth bars to scale.", 700)}''')
+{phone("S06-order-book", 2470, 230, 530)}
+{callout(1, 2470, 1430, "Spread 0.01", "Asks above, bids below, depth bars to scale.", 600)}''')
 
 # 06 positions
 def b06():
@@ -162,83 +163,89 @@ def b06():
 
 # 07 three engines (diagrams)
 def b07():
-    W, H = 760, 520
-    # grid diagram
-    import math
-    gl = "".join(f'<line x1="0" x2="{W}" y1="{40+i*44}" y2="{40+i*44}" stroke="{C["blue"]}" stroke-opacity=".35"/>' for i in range(10))
-    path = "M0 260 " + " ".join(f"L{x} {260+math.sin(x/38)*150}" for x in range(0, W+1, 8))
-    dots = "".join(f'<circle cx="{x}" cy="{260+math.sin(x/38)*150:.0f}" r="9" fill="{C["teal"] if math.cos(x/38)<0 else C["red"]}"/>' for x in range(30, W, 60))
-    g = f'<svg width="{W}" height="{H}">{gl}<path d="{path}" fill="none" stroke="{C["ice"]}" stroke-width="4"/>{dots}</svg>'
-    # dca diagram
-    pts = [(0, 80), (150, 170), (300, 250), (450, 330), (600, 260), (760, 150)]
-    d = "M" + " L".join(f"{x} {y}" for x, y in pts)
-    buys = "".join(f'<circle cx="{x}" cy="{y}" r="{10+i*4}" fill="{C["teal"]}" fill-opacity=".85"/>' for i, (x, y) in enumerate(pts[:4]))
-    dca = f'<svg width="{W}" height="{H}"><path d="{d}" fill="none" stroke="{C["ice"]}" stroke-width="4"/>{buys}<line x1="0" x2="{W}" y1="225" y2="225" stroke="{C["amber"]}" stroke-dasharray="10 8" stroke-width="3"/><text x="10" y="212" fill="{C["amber"]}" font-family="PlexMono" font-size="26">average entry</text><line x1="0" x2="{W}" y1="185" y2="185" stroke="{C["blue"]}" stroke-width="3"/><text x="430" y="172" fill="{C["blue"]}" font-family="PlexMono" font-size="26">take profit +1.8%</text></svg>'
-    # signal diagram
-    sp = "M0 200 " + " ".join(f"L{x} {200+math.sin(x/60)*90+math.sin(x/17)*14}" for x in range(0, W+1, 8))
-    rsi = "M0 470 " + " ".join(f"L{x} {420+math.sin(x/60-1.2)*70}" for x in range(0, W+1, 8))
-    sig = f'<svg width="{W}" height="{H}"><path d="{sp}" fill="none" stroke="{C["ice"]}" stroke-width="4"/><line x1="0" x2="{W}" y1="460" y2="460" stroke="{C["red"]}" stroke-dasharray="8 8" stroke-width="2"/><path d="{rsi}" fill="none" stroke="{C["amber"]}" stroke-width="3"/><circle cx="285" cy="282" r="14" fill="{C["teal"]}"/><line x1="285" x2="285" y1="300" y2="480" stroke="{C["teal"]}" stroke-dasharray="6 6" stroke-width="2"/><text x="20" y="60" fill="{C["teal"]}" font-family="PlexMono" font-size="26">● entry: RSI &lt; 30 + EMA cross</text><line x1="230" x2="560" y1="330" y2="330" stroke="{C["red"]}" stroke-width="2"/><text x="420" y="360" fill="{C["red"]}" font-family="PlexMono" font-size="24">stop −4%</text></svg>'
-    def col(icn, name, how, wins, loses, svg, colr):
-        return f'''<div class="panel" style="padding:52px;display:flex;flex-direction:column;gap:30px">
-        <div style="display:flex;gap:22px;align-items:center"><div style="width:96px;height:96px;border-radius:24px;background:{colr}22;display:grid;place-items:center">{ic(icn,52,colr)}</div><div style="font:600 60px Plex">{name}</div></div>
-        <div style="height:{H}px;border-radius:20px;background:{C['bg']};overflow:hidden">{svg}</div>
-        <p class="ann">{how}</p>
-        <div class="ann" style="display:flex;gap:16px">{ic('check',36,C['teal'])}<span><b>Wins:</b> {wins}</span></div>
-        <div class="ann" style="display:flex;gap:16px">{ic('alert',36,C['red'])}<span><b>Loses:</b> {loses}</span></div></div>'''
+    import random
+    cs = BTC_1H
+    lv = [46400, 46600, 46800, 47000, 47200]
+    grid = candle_chart(cs[-36:], 820, 520, 0, labels=False, ema=False, fs=24, hlines=[(v, C["blue"], f"{v:,}") for v in lv],
+                        marks=[(6, 46600, C["teal"], "buy"), (12, 46800, C["red"], "sell"), (19, 46600, C["teal"], "buy"), (27, 47000, C["red"], "sell"), (33, 47200, C["red"], "sell")])
+    dd = []; px = 1602.4; rnd = random.Random(4)
+    for i in range(36):
+        t = i / 35; target = 1602.4 - 140 * min(1, t / .62) + max(0, t - .62) / .38 * 60
+        o = px; px = target + rnd.gauss(0, 8); dd.append(dict(o=o, c=px, h=max(o, px) + abs(rnd.gauss(0, 6)), l=min(o, px) - abs(rnd.gauss(0, 6)), v=1))
+    dca = candle_chart(dd, 820, 520, 0, labels=False, ema=False, fs=24, hlines=[(1553.30, C["amber"], "average entry 1,553.30"), (1581.26, C["blue"], "take profit +1.8% · 1,581.26")],
+                       marks=[(0, 1602.4, C["teal"], "buy"), (8, 1562.34, C["teal"], "buy"), (15, 1523.28, C["teal"], "buy")])
+    ss = []; px = 60.4; rnd = random.Random(9)
+    for i in range(36):
+        t = i / 35; target = 60.4 - 5.3 * min(1, t / .45) + max(0, t - .45) / .55 * 4.6
+        o = px; px = target + rnd.gauss(0, .35); ss.append(dict(o=o, c=px, h=max(o, px) + abs(rnd.gauss(0, .25)), l=min(o, px) - abs(rnd.gauss(0, .25)), v=1))
+    sig = candle_chart(ss, 820, 520, 0, labels=False, ema=True, fs=24, hlines=[(52.86, C["red"], "stop −4% · 52.86"), (58.36, C["teal"], "target +6% · 58.36")],
+                       marks=[(17, 55.06, C["teal"], "buy"), (33, 58.36, C["blue"], "sell")])
+    def col(icn, name, how, wins, loses, svg, colr, ex):
+        return f'''<div class="panel" style="padding:44px;display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;gap:22px;align-items:center"><div style="width:88px;height:88px;border-radius:22px;background:{colr}22;display:grid;place-items:center">{ic(icn,48,colr)}</div><div><div style="font:600 56px Plex">{name}</div><div class="m mu" style="font-size:24px">{ex}</div></div></div>
+        <div style="border-radius:20px;background:{C['bg']};overflow:hidden;padding:10px">{svg}</div>
+        <p class="ann" style="font-size:32px">{how}</p>
+        <div class="ann" style="display:flex;gap:16px;font-size:32px">{ic('check',38,C['teal'])}<span><b>Wins:</b> {wins}</span></div>
+        <div class="ann" style="display:flex;gap:16px;font-size:32px">{ic('alert',38,C['red'])}<span><b>Loses:</b> {loses}</span></div></div>'''
     return board(7, "Three engines, different logic", f'''
-<div class="kick" style="margin-top:80px">Strategies</div>
-<div class="h2" style="margin-top:20px">Three engines. Each one says how it can lose.</div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:70px">
-  {col('grid','Grid','Buy and sell orders on fixed levels; each bounce between two lines books a small profit.','sideways, choppy ranges','price leaves the range and keeps falling',g,C['blue'])}
-  {col('dca','DCA','Buys more as price falls, lowering the average, then sells the whole position at one target.','slow declines that recover','deep falls with no rebound; capital runs out',dca,C['teal'])}
-  {col('signal','Signal','Trades only when your rules fire, with a stop and a target on every position.','clear, rule-based setups','false signals, gaps and stop slippage',sig,C['amber'])}
+<div style="margin-top:70px"><div class="kick">Strategies · illustrative trade examples</div><div class="h2" style="margin-top:20px">Three engines. Each one says how it can lose.</div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:56px">
+  {col('grid','Grid','Five of 40 levels, $200 apart: buys below the price, sells one level above.','sideways, choppy ranges','price leaves the range and keeps falling',grid,C['blue'],'BTC/USDT · 1H')}
+  {col('dca','DCA','Three filled buys pull the average to 1,553.30; one sell closes the whole position.','slow declines that recover','deep falls with no rebound; capital runs out',dca,C['teal'],'ETH/USDT · 4H')}
+  {col('signal','Signal','Enters at 55.06 when RSI &lt; 30 and EMA 9 crosses EMA 21; exits at the +6% target.','clear, rule-based setups','false signals, gaps and stop slippage',sig,C['amber'],'SOL/USDT · 1H')}
 </div>''')
 
 # 08 build your own bot
 def b08():
     return board(8, "Build your own bot", f'''
-<div style="position:absolute;left:128px;top:220px;width:760px">
+<div style="position:absolute;left:160px;top:200px;width:760px">
   <div class="kick">Bot builder</div>
   <div class="h2" style="margin-top:24px">Different engines, different questions.</div>
-  <p class="lead" style="margin-top:30px">Each strategy asks only for the parameters it needs, and translates them into money: profit per grid after fees, capital a DCA ladder can use, slippage on a stop.</p>
+  <p class="ann" style="margin-top:30px;font-size:36px">Each strategy asks only for what it needs, then translates it into money: profit per grid after fees, capital a DCA ladder can use, slippage on a stop.</p>
 </div>
-{phone("S10-strategy", 128, 790, 360)}
-{phone("S11-grid-config", 1000, 220, 540)}
-{phone("S12-dca-config", 1680, 300, 540)}
-{phone("S13-signal-config", 2360, 220, 540)}
-''')
+{crop("S11-grid-config", 160, 960, 16, 498, 358, 180, 2.3, 30)}
+{phone("S11-grid-config", 1060, 200, 600)}
+{phone("S12-dca-config", 1760, 260, 560)}
+{phone("S13-signal-config", 2420, 200, 600)}''')
 
 # 09 risk before execution
 def b09():
+    perms = [("Read balances and orders", True, "requested"), ("Place and cancel spot orders", True, "requested"), ("Withdraw funds", False, "never requested"), ("Futures, margin, transfers", False, "not requested")]
+    pr = "".join(f'<div class="row" style="padding:24px 0;border-bottom:1px solid {C["line"]};font-size:34px"><span style="display:flex;gap:18px;align-items:center">{ic("check" if ok else "x",40,C["teal"] if ok else C["red"])}{t}</span><span class="m {"up" if ok else "dn"}" style="font-size:28px">{s}</span></div>' for t, ok, s in perms)
+    steps = "".join(f'<span class="tag" style="{"border-color:"+C["teal"]+";color:"+C["teal"] if i<3 else ""}">{i+1} · {t}</span>' for i, t in enumerate(["Connect", "Permissions", "Test", "Enable trading"]))
     return board(9, "Risk before execution", f'''
-{phone("S14-risk-limits", 128, 230, 580, -2)}
-{phone("S17-launch-review", 860, 300, 580, 2)}
-<div style="position:absolute;left:1640px;top:230px;width:1430px">
-  <div class="kick">Safety</div>
-  <div class="h2" style="margin-top:24px">No bot launches until you have decided how it stops.</div>
-  <p class="lead" style="margin-top:30px">Capital caps, a loss stop, a profit target and a daily limit across every bot. Limits run server-side, so they still fire when your phone is off.</p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:70px">
-    {callout(1, 0, 0, "Capital cap", "No single bot may use more than 60% of free balance.", 640, True)}
-    {callout(2, 0, 0, "Hold to launch", "Live launches need a 1.5 s hold and two plain-language confirmations.", 640, True)}
-    {callout(3, 0, 0, "Stops are not guarantees", "A triggered stop is a market order; the app says it may fill lower.", 640, True)}
-    {callout(4, 0, 0, "Trade-only keys", "Keys that allow withdrawals are refused at connection.", 640, True)}
+<div style="position:absolute;left:160px;top:200px;width:1300px">
+  <div class="kick">Exchange trust &amp; safety</div>
+  <div class="h2" style="margin-top:24px">Connect, check, then decide how it stops.</div>
+  <div style="display:flex;gap:18px;margin-top:50px">{steps}</div>
+  <div class="panel" style="margin-top:56px;padding:48px;width:1180px">
+    <div class="row"><b style="font:600 44px Plex">Binance API key</b><span class="tag" style="color:{C['teal']};border-color:{C['teal']}">Healthy · synced 07:04:12 ET</span></div>
+    {pr}
+    <div class="row" style="margin-top:30px;font-size:30px"><span class="mu">Keys with withdrawal rights are refused at connection.</span><span class="dn" style="font-weight:600">Revoke access</span></div>
   </div>
-</div>''')
+</div>
+{phone("S25-connection-test", 1600, 220, 540, -2)}
+{phone("S14-risk-limits", 2300, 260, 540, 2)}''')
 
 # 10 backtest
 def b10():
+    rows = [("Start capital", "$1,000.00", "$1,000.00"), ("Ending equity", "$968.00", "$770.50"), ("Net return", "−3.20%", "−22.95%"), ("Fees + slippage", "$8.00", "$1.00"), ("Max drawdown", "−11.40%", "−27.80%"), ("Trades", "212", "1"), ("Period", "1 Oct – 22 Dec", "same dates")]
+    tb = "".join(f'<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:20px 0;border-bottom:1px solid {C["line"]};font-size:32px"><span class="mu">{a}</span><b class="m" style="font-weight:500">{b}</b><span class="m mu">{d}</span></div>' for a, b, d in rows)
     return board(10, "Test before you trade", f'''
-<div style="position:absolute;left:128px;top:220px;width:900px">
+<div style="position:absolute;left:160px;top:200px;width:1500px">
   <div class="kick">Backtesting</div>
   <div class="h2" style="margin-top:24px">A backtest that admits it lost.</div>
-  <p class="lead" style="margin-top:30px">$1,000 on the BTC grid from 1 Oct to 22 Dec 2026 ends at $968 after $8 of fees and slippage. Holding BTC ended at $770.50. Both numbers are shown, side by side.</p>
+  <div class="panel" style="margin-top:50px;padding:44px">
+    <div class="row"><div><div class="lab" style="font-size:24px">Grid bot · BTC/USDT</div><div class="m" style="font:600 72px PlexMono">$968.00 <span class="dn" style="font-size:38px">−3.20%</span></div></div><div style="text-align:right"><div class="lab" style="font-size:24px">Buy &amp; hold BTC · benchmark</div><div class="m mu" style="font:600 72px PlexMono">$770.50 <span class="dn" style="font-size:38px">−22.95%</span></div></div></div>
+    <div style="margin-top:30px">{line_chart([BT_BOT, BT_HODL], 1410, 560, [C['blue'], C['mute']], dash=[None, '14 12'], zero=1000)}</div>
+    <div class="row m" style="font-size:24px;color:{C['mute']};margin-top:12px"><span>1 Oct</span><span>bot solid · benchmark dashed · $1,000 start grey</span><span>22 Dec</span></div>
+  </div>
 </div>
-<div class="panel" style="position:absolute;left:128px;top:900px;width:1460px;height:720px;padding:48px">
-  <div class="row"><div><div class="lab" style="font-size:24px">Grid bot</div><div class="m" style="font:600 70px PlexMono">$968.00 <span class="dn" style="font-size:36px">−3.20%</span></div></div><div style="text-align:right"><div class="lab" style="font-size:24px">Buy &amp; hold BTC</div><div class="m mu" style="font:600 70px PlexMono">$770.50 <span class="dn" style="font-size:36px">−22.95%</span></div></div></div>
-  <div style="margin-top:40px">{line_chart([BT_BOT, BT_HODL], 1360, 420, [C['blue'], C['dim']], dash=[None, '10 10'], zero=1000)}</div>
-</div>
-{phone("S15-backtest-setup", 1720, 230, 560)}
-{phone("S16-backtest-results", 2400, 300, 560)}''')
+<div style="position:absolute;left:1760px;top:330px;width:1280px">
+  <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:0 0 16px;font:500 24px PlexMono;color:{C['dim']};text-transform:uppercase;letter-spacing:.08em"><span>Metric</span><span>Grid bot</span><span>Hold BTC</span></div>
+  {tb}
+  <p class="ann" style="margin-top:36px;font-size:30px">Simulated on 1-minute candles with 0.10% fee and 0.05% slippage per fill. A smaller loss than the benchmark is still a loss; the app never shows it as profit.</p>
+</div>''')
 
 # 11 control centre
 def b11():
@@ -258,56 +265,54 @@ def b11():
 # 12 when things go wrong
 def b12():
     return board(12, "When things go wrong", f'''
-<div style="position:absolute;left:128px;top:220px;width:2900px;display:flex;justify-content:space-between;align-items:flex-end">
-  <div><div class="kick">States &amp; incidents</div><div class="h2" style="margin-top:24px;width:1500px">Designed for the bad day, not the demo.</div></div>
-  <p class="lead" style="width:1150px">Connection loss, stale prices, rejected orders, an empty first run in paper mode and a single emergency stop that cancels every order.</p>
+<div style="position:absolute;left:160px;top:200px;width:1000px">
+  <div class="kick">States &amp; incidents</div><div class="h2" style="margin-top:24px">Designed for the bad day, not the demo.</div>
+  <p class="ann" style="margin-top:30px;font-size:36px">Connection loss, stale prices, rejected orders and a stop that says exactly what it will and will not do.</p>
 </div>
-{phone("S19-alerts", 128, 640, 470)}
-{phone("S23-connection-lost", 740, 640, 470)}
-{phone("S22-empty-paper", 1352, 640, 470)}
-{phone("S24-emergency-stop", 1964, 640, 470)}
-<div style="position:absolute;left:2580px;top:660px;width:490px;display:flex;flex-direction:column;gap:46px">
-  {callout(1,0,0,"API timeout","Bots pause in 3 failed calls; orders stay put.",490,True)}
-  {callout(2,0,0,"Stale price","Entries are skipped when a feed is older than 20 s.",490,True)}
-  {callout(3,0,0,"Paper first","An empty state that teaches instead of selling.",490,True)}
-  {callout(4,0,0,"Kill switch","Pauses bots, cancels 41 orders, sells nothing.",490,True)}
+{crop("S23-connection-lost", 160, 840, 0, 104, 390, 62, 2.6, 26)}
+{crop("S19-alerts", 160, 1060, 16, 152, 358, 210, 2.2, 26)}
+{phone("S21-stop-bot", 1240, 200, 600)}
+{phone("S24-emergency-stop", 1960, 260, 560)}
+<div style="position:absolute;left:2640px;top:300px;width:420px;display:flex;flex-direction:column;gap:44px">
+  {callout(1,0,0,"Pause","No new orders; open orders can still fill.",420,True)}
+  {callout(2,0,0,"Stop &amp; cancel","Cancels orders, sells nothing.",420,True)}
+  {callout(3,0,0,"Close position","A separate, reviewed market sell.",420,True)}
+  {callout(4,0,0,"No false promises","During an outage, cancels are retried, not guaranteed.",420,True)}
 </div>''')
 
 # 13 mockups
 def b13():
     return board(13, "Precision in your pocket", f'''
-<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 40%,#16243a 0%,{C['bg']} 60%)"></div>
-<div style="position:absolute;left:128px;top:220px;width:900px">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 68% 45%,#16243a 0%,{C['bg']} 62%)"></div>
+<div style="position:absolute;left:160px;top:200px;width:900px">
   <div class="kick">In use</div>
   <div class="h2" style="margin-top:24px">Built for the 7 a.m. check.</div>
   <p class="lead" style="margin-top:30px">Price, bots and risk in under ten seconds, before the market moves again.</p>
-  <div style="display:flex;gap:16px;margin-top:50px;flex-wrap:wrap"><span class="tag">24 screens</span><span class="tag">3 strategies</span><span class="tag">8 incident states</span></div>
+  <div style="display:flex;gap:16px;margin-top:50px;flex-wrap:wrap"><span class="tag">25 screens</span><span class="tag">3 strategies</span><span class="tag">8 incident states</span></div>
 </div>
-<div style="position:absolute;left:1080px;top:330px;transform:rotate(-14deg) scale(.9);transform-origin:left top">
-  {phone("S05-pair-chart", 0, 140, 520).replace('position:absolute;','position:absolute;')}
-  {phone("S03-portfolio", 600, 40, 560)}
-  {phone("S09-my-bots", 1240, 120, 520)}
-  {phone("S16-backtest-results", 1860, 20, 520)}
-</div>''')
+{phone("S05-pair-chart", 1180, 330, 500, -6, 1)}
+{phone("S03-portfolio", 1780, 150, 640, 0, 3)}
+{phone("S18-bot-control", 2500, 330, 500, 6, 1)}''')
 
 # 14 closing
 def b14():
     return board(14, "Automation without illusion", f'''
-<div style="position:absolute;left:128px;top:240px;width:1700px">
+<div style="position:absolute;left:160px;top:200px;width:1600px">
   <div style="display:flex;align-items:center;gap:26px">{LOGO(96)}<span style="font:600 64px Plex;letter-spacing:-.02em">CryptoBot</span></div>
-  <div class="h1" style="margin-top:90px">A bot should make you calmer, not richer overnight.</div>
-  <p class="lead" style="margin-top:40px;width:1500px">CryptoBot is a self-initiated concept. It is not a real product, not financial advice and does not trade.</p>
+  <div class="h1" style="margin-top:80px">A bot should make you calmer, not richer overnight.</div>
+  <p class="lead" style="margin-top:36px;width:1450px">CryptoBot is a self-initiated concept. It is not a real product, not financial advice and does not trade.</p>
 </div>
-<div class="panel" style="position:absolute;right:128px;top:240px;width:1040px;padding:56px">
-  <div class="lab" style="font-size:24px">Market data disclosure</div>
-  <p class="ann" style="margin-top:18px">Spot prices are a public snapshot of 23 Dec 2026, 07:00 ET: BTC $47,189.33, ETH $1,518.09, XRP $0.76, USDT $1.00 (Fortune) and SOL about $58 (CoinMarketCap). Candles, order book, balances, bot results and backtests are simulated, but reconcile with those prices.</p>
-  <div class="lab" style="font-size:24px;margin-top:44px">Scope</div>
-  <p class="ann" style="margin-top:18px">Brand identity · product strategy · 24 iOS screens · data visualisation · Behance presentation</p>
-  <div class="lab" style="font-size:24px;margin-top:44px">Type &amp; tools</div>
-  <p class="ann" style="margin-top:18px">IBM Plex Sans and IBM Plex Mono (SIL OFL) · hand-built SVG charts</p>
-</div>
-<div style="position:absolute;left:128px;bottom:170px;font:600 52px Plex">Concept &amp; art direction: Purnananda Mishra</div>
-<div style="position:absolute;left:1500px;top:1000px;display:flex;gap:28px">{"".join(f'<img src="out/screens/{n}.png" width="250" style="border-radius:28px;border:1px solid {C["line"]}">' for n in ["S01-welcome","S05-pair-chart","S11-grid-config","S16-backtest-results","S20-account"])}</div>''')
+{crop("S18-bot-control", 160, 1080, 16, 425, 358, 210, 1.9, 26)}
+{crop("S16-backtest-results", 900, 1080, 16, 108, 358, 230, 1.9, 26)}
+<div class="panel" style="position:absolute;right:160px;top:200px;width:1100px;padding:56px">
+  <div class="lab" style="font-size:24px">Data methodology</div>
+  <p class="ann" style="margin-top:18px">Spot prices: public snapshot of 23 Dec 2026, 07:00 ET. BTC $47,189.33, ETH $1,518.09, XRP $0.76, USDT $1.00 (Fortune) and SOL ≈ $58 (CoinMarketCap). Candles, order book, balances, bot results and backtests are simulated and reconcile with those prices.</p>
+  <div class="lab" style="font-size:24px;margin-top:40px">Scope</div>
+  <p class="ann" style="margin-top:18px">Brand identity · product strategy · 25 iOS screens · data visualisation · Behance presentation</p>
+  <div class="lab" style="font-size:24px;margin-top:40px">Type</div>
+  <p class="ann" style="margin-top:18px">IBM Plex Sans and IBM Plex Mono (SIL Open Font License) · hand-built SVG charts</p>
+  <div style="font:600 46px Plex;margin-top:56px">Concept &amp; art direction:<br>Purnananda Mishra</div>
+</div>''')
 
 BOARDS = [("01-cover", b01), ("02-trading-without-guesswork", b02), ("03-identity", b03), ("04-portfolio", b04), ("05-read-the-market", b05),
           ("06-positions", b06), ("07-three-engines", b07), ("08-build-a-bot", b08), ("09-risk", b09), ("10-backtest", b10),

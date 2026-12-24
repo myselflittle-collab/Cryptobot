@@ -2,7 +2,7 @@
 from data import *
 
 C = dict(bg="#0B1018", s1="#141E2C", s2="#1B2738", line="#253347", ice="#E9EFF8", mute="#8C9AB0",
-         dim="#5D6B80", blue="#5B9DFF", teal="#35D4B0", red="#FF6B78", amber="#F5B94A")
+         dim="#74839A", blue="#5B9DFF", teal="#35D4B0", red="#FF6B78", amber="#F5B94A")
 
 FONTS = "".join(
     f"@font-face{{font-family:'{fam}';font-weight:{w};src:url(fonts/{f}-latin-{w}-normal.woff2) format('woff2')}}"
@@ -117,8 +117,8 @@ def spark(vals, w=90, h=30, col=None, fill=True, sw=1.6):
          f'<path d="{d} L{w} {h} L0 {h}Z" fill="url(#{gid})"/>') if fill else ""
     return f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" style="display:block">{f}<path d="{d}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round"/></svg>'
 
-def candle_chart(cs, w=358, h=230, vol_h=44, last=None, grid=None, labels=True, ema=True, fs=10, window=None):
-    pad_r = 56 if labels else 4
+def candle_chart(cs, w=358, h=230, vol_h=44, last=None, grid=None, labels=True, ema=True, fs=10, window=None, times=None, cross=None, marks=None, hlines=None):
+    pad_r = (fs * 5.6 if labels else 4)
     cw = (w - pad_r) / len(cs)
     lo = min(c["l"] for c in cs); hi = max(c["h"] for c in cs)
     if grid and not window: lo = min(lo, grid[0]); hi = max(hi, grid[1])
@@ -154,6 +154,30 @@ def candle_chart(cs, w=358, h=230, vol_h=44, last=None, grid=None, labels=True, 
         y = Y(last)
         out.append(f'<line x1="0" x2="{w-pad_r}" y1="{y:.1f}" y2="{y:.1f}" stroke="{C["teal"]}" stroke-dasharray="3 3" stroke-width=".9"/>')
         if labels: out.append(f'<rect x="{w-pad_r+2}" y="{y-9:.1f}" width="{pad_r-2}" height="18" rx="3" fill="{C["teal"]}"/><text x="{w-pad_r+6}" y="{y+3.8:.1f}" fill="#06101f" font-family="PlexMono" font-weight="600" font-size="{fs}">{last:,.0f}</text>')
+    if hlines:
+        for v, col, txt in hlines:
+            y = Y(v); out.append(f'<line x1="0" x2="{w-pad_r}" y1="{y:.1f}" y2="{y:.1f}" stroke="{col}" stroke-width="{fs/9:.1f}" stroke-dasharray="{fs*.6:.0f} {fs*.5:.0f}"/>')
+            if txt: out.append(f'<text x="8" y="{y-fs*.45:.1f}" fill="{col}" font-family="PlexMono" font-size="{fs}">{txt}</text>')
+    if marks:
+        for i, v, col, kind in marks:
+            x = i * cw + cw / 2; y = Y(v); r = fs * .55
+            if kind == "buy": out.append(f'<path d="M{x-r} {y+r*2.2} L{x+r} {y+r*2.2} L{x} {y+r*.6}Z" fill="{col}"/>')
+            elif kind == "sell": out.append(f'<path d="M{x-r} {y-r*2.2} L{x+r} {y-r*2.2} L{x} {y-r*.6}Z" fill="{col}"/>')
+            else: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="none" stroke="{col}" stroke-width="{fs/7:.1f}"/>')
+    if times:
+        for i, t in times:
+            x = i * cw + cw / 2
+            out.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="0" y2="{h-vol_h}" stroke="{C["line"]}" stroke-opacity=".6" stroke-dasharray="2 5"/>')
+            anc = "start" if i == times[0][0] else "middle"
+            out.append(f'<text x="{x if anc=="middle" else 4:.1f}" y="{h-vol_h+fs*1.3:.1f}" fill="{C["mute"]}" font-family="PlexMono" font-size="{fs}" text-anchor="{anc}">{t}</text>')
+    if cross is not None:
+        cc = cs[cross]; x = cross * cw + cw / 2; y = Y(cc["c"])
+        out.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="0" y2="{h}" stroke="{C["ice"]}" stroke-opacity=".55" stroke-dasharray="4 4"/><line x1="0" x2="{w-pad_r}" y1="{y:.1f}" y2="{y:.1f}" stroke="{C["ice"]}" stroke-opacity=".55" stroke-dasharray="4 4"/>')
+        bx = x + 20 if x < w * .55 else x - fs * 17 - 20
+        out.append(f'<rect x="{bx:.1f}" y="{fs}" width="{fs*17:.0f}" height="{fs*6.4:.0f}" rx="{fs*.5:.0f}" fill="{C["s2"]}" stroke="{C["line"]}"/>')
+        for k, (lab, v) in enumerate((("O", cc["o"]), ("H", cc["h"]), ("L", cc["l"]), ("C", cc["c"]))):
+            out.append(f'<text x="{bx+fs*.8:.1f}" y="{fs*2.6+k*fs*1.35:.1f}" fill="{C["mute"]}" font-family="PlexMono" font-size="{fs}">{lab}</text><text x="{bx+fs*16.2:.1f}" y="{fs*2.6+k*fs*1.35:.1f}" fill="{C["ice"]}" font-family="PlexMono" font-size="{fs}" text-anchor="end">{v:,.2f}</text>')
+        if labels: out.append(f'<rect x="{w-pad_r+2}" y="{y-fs*.9:.1f}" width="{pad_r-2}" height="{fs*1.8:.0f}" rx="3" fill="{C["ice"]}"/><text x="{w-pad_r+6}" y="{y+fs*.38:.1f}" fill="#06101f" font-family="PlexMono" font-size="{fs}">{cc["c"]:,.0f}</text>')
     return f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" style="display:block">{"".join(out)}</svg>'
 
 def line_chart(series, w=358, h=150, cols=None, fill_first=True, labels=None, dash=None, fs=10, zero=None):

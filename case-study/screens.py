@@ -384,15 +384,40 @@ def _sheet(inner, under):
 <div style="position:absolute;left:0;right:0;bottom:0;background:{C['s1']};border-radius:22px 22px 0 0;border-top:1px solid {C['line']};padding:12px 20px 38px">
 <div style="width:38px;height:5px;border-radius:3px;background:{C['line']};margin:0 auto 16px"></div>{inner}</div><div class="home"></div></section>''')
 
-def s21():  # stop bot confirmation
-    inner = f'''<div style="display:flex;gap:12px;align-items:center">{ic('stop',24,C['red'])}<b style="font:600 19px Plex">Stop grid bot?</b></div>
-    <p class="mu" style="font-size:13.5px;line-height:1.5;margin-top:10px">30 open orders will be cancelled. You keep <b class="m" style="color:{C['ice']}">0.0612 BTC</b> and <b class="m" style="color:{C['ice']}">2,154.20 USDT</b>.</p>
-    <div class="card" style="margin-top:14px;padding:4px 14px">
-      <div class="li"><span style="width:20px;height:20px;border-radius:50%;border:6px solid {C['blue']};flex:none"></span><div style="flex:1"><div style="font-size:13.5px">Keep BTC</div><div class="mu" style="font-size:11.5px">No sale. Unrealised −$212.30 stays open.</div></div></div>
-      <div class="li"><span style="width:20px;height:20px;border-radius:50%;border:1.5px solid {C['mute']};flex:none"></span><div style="flex:1"><div style="font-size:13.5px">Sell BTC at market</div><div class="mu" style="font-size:11.5px">≈ $2,888 · price may move while filling</div></div></div>
+def s21():  # stop options: pause, stop & cancel, close positions
+    def opt(on, t, d, col=None):
+        dot = f'<span style="width:20px;height:20px;border-radius:50%;border:6px solid {C["blue"]};flex:none"></span>' if on else f'<span style="width:20px;height:20px;border-radius:50%;border:1.5px solid {C["mute"]};flex:none"></span>'
+        return f'<div class="li" style="align-items:flex-start">{dot}<div style="flex:1"><div style="font:600 14px Plex;{"color:"+col if col else ""}">{t}</div><div class="mu" style="font-size:12px;line-height:1.4;margin-top:2px">{d}</div></div></div>'
+    inner = f'''<b style="font:600 19px Plex">What should happen to this bot?</b>
+    <div class="card" style="margin-top:14px;padding:2px 14px">
+      {opt(False, "Pause", "No new orders. 30 open orders stay on Binance and can still fill.")}
+      {opt(True, "Stop and cancel orders", "Cancels 30 open orders. You keep 0.0612 BTC and 1,986.20 USDT; nothing is sold.")}
+      {opt(False, "Stop and close position", "Then reviews a market sell of 0.0612 BTC (≈ $2,888). Price can move while it fills.", C['red'])}
     </div>
-    <div class="btn r" style="margin-top:16px">Stop bot</div><div class="btn o" style="margin-top:8px">Cancel</div>'''
+    <p class="mu" style="font-size:11.5px;line-height:1.45;margin-top:10px">If Binance is unreachable, cancellations are retried; they are not guaranteed until the exchange confirms.</p>
+    <div class="btn r" style="margin-top:12px;height:52px;font-size:16px">Stop and cancel 30 orders</div><div class="btn o" style="margin-top:8px;height:52px;font-size:16px">Keep running</div>'''
     return _sheet(inner, s18())
+
+def s25():  # connection verified
+    steps = [("Connect", True), ("Permissions", True), ("Test", True), ("Trade", False)]
+    st = "".join(f'<div style="flex:1;text-align:center"><div style="width:30px;height:30px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:{C["teal"] if d else C["s2"]};color:#06101f">{ic("check",16,"#06101f",2.6) if d else f"<b style=color:{C["ice"]};font-size:13px>{i+1}</b>"}</div><div class="mu" style="font-size:11px;margin-top:6px">{n}</div></div>' for i, (n, d) in enumerate(steps))
+    return screen(f'''{hdr("Binance connected", "Step 3 of 4 · connection test", "back")}
+<div class="body" style="gap:10px">
+  <div style="display:flex;gap:4px;padding:4px 0 6px">{st}</div>
+  <div class="card"><div class="row"><div style="display:flex;gap:10px;align-items:center"><i style="width:10px;height:10px;border-radius:50%;background:{C['teal']};box-shadow:0 0 0 4px rgba(53,212,176,.18)"></i><b style="font:600 15px Plex">Connection healthy</b></div><span class="m mu" style="font-size:12px">142 ms</span></div>
+    <div class="kv" style="margin-top:8px"><span class="mu">Last successful sync</span><b>07:04:12 ET</b></div>
+    <div class="kv"><span class="mu">Balances read</span><b>4 assets · $18,418.61</b></div>
+    <div class="kv"><span class="mu">Test order</span><b>placed and cancelled</b></div></div>
+  <div class="card" style="padding:4px 14px"><div class="lab" style="padding-top:10px">This key can</div>
+    <div class="li">{ic('check',18,C['teal'])}<span style="flex:1;font-size:13.5px">Read balances and orders</span></div>
+    <div class="li">{ic('check',18,C['teal'])}<span style="flex:1;font-size:13.5px">Place and cancel spot orders</span></div>
+    <div class="li">{ic('x',18,C['red'])}<span style="flex:1;font-size:13.5px">Withdraw funds · not requested</span></div>
+    <div class="li">{ic('x',18,C['red'])}<span style="flex:1;font-size:13.5px">Futures, margin, transfers</span></div></div>
+  <div class="row" style="gap:8px"><span class="mode paper">PAPER</span><span class="mu" style="font-size:12px;flex:1">stays your default until you switch a bot to</span><span class="mode live">LIVE</span></div>
+  <div style="flex:1"></div>
+  <div class="btn" style="height:52px">Enable live trading</div>
+  <div class="btn o" style="height:48px;margin-bottom:34px;color:{C['red']}">Revoke access</div>
+</div>''')
 
 def s22():  # empty bots, paper mode
     return screen(f'''{hdr("My bots", "Paper account · $10,000 virtual", None, '<span class="mode paper" style="align-self:center">PAPER</span>')}
@@ -417,4 +442,4 @@ def s24():  # emergency stop confirm
     <div class="btn r" style="margin-top:16px">Confirm with Face ID</div><div class="btn o" style="margin-top:8px">Cancel</div>'''
     return _sheet(inner, s20())
 
-SCREENS += [("S21-stop-bot", s21), ("S22-empty-paper", s22), ("S23-connection-lost", s23), ("S24-emergency-stop", s24)]
+SCREENS += [("S25-connection-test", s25), ("S21-stop-bot", s21), ("S22-empty-paper", s22), ("S23-connection-lost", s23), ("S24-emergency-stop", s24)]
